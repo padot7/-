@@ -1,0 +1,18 @@
+{
+  "name": "网球比赛智能计分器",
+  "short_name": "网球计分器",
+  "description": "专业级网球计分系统，支持标准规则自定义、中英文语音播报、无损撤销与多维度实时技术统计。",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

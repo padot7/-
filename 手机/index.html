@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>网球比赛智能计分器 | Tennis Score Master</title>
+    <meta name="description" content="专业网球计分系统，支持标准网球规则、一发失误记录、自动换发换边提醒、中英文语音播报及专业级数据统计看板。">
+    <!-- 移动端全屏应用 (PWA/Standalone) 优化标签 -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="网球计分器">
+    <meta name="mobile-web-app-capable" content="yes">
+    <!-- PWA 图标及清单链接 -->
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/svg+xml" href="icon.svg">
+    <link rel="apple-touch-icon" href="icon.svg">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Noto+Sans+SC:wght@300;400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="index.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- 头部 LOGO 与标题 -->
+        <header class="app-header">
+            <div class="logo-wrapper">
+                <svg class="tennis-ball-logo" viewBox="0 0 100 100" width="40" height="40">
+                    <circle cx="50" cy="50" r="46" fill="#d4fc34" />
+                    <!-- 网球纹理线 -->
+                    <path d="M17.5 32.5 C 32.5 47.5, 67.5 47.5, 82.5 32.5" fill="none" stroke="#ffffff" stroke-width="4" stroke-dasharray="2 1" />
+                    <path d="M17.5 67.5 C 32.5 52.5, 67.5 52.5, 82.5 67.5" fill="none" stroke="#ffffff" stroke-width="4" stroke-dasharray="2 1" />
+                </svg>
+                <h1>Tennis <span>Score Master</span></h1>
+            </div>
+            <div class="theme-badge">智能计分系统 v1.0</div>
+        </header>
+
+        <!-- 视图 1: 比赛配置 (Setup View) -->
+        <main id="setup-view" class="view-panel active">
+            <div class="glass-card setup-card">
+                <h2 class="card-title">新比赛配置</h2>
+                
+                <form id="setup-form" onsubmit="event.preventDefault();">
+                    <!-- 选手姓名配置 -->
+                    <div class="form-section">
+                        <h3 class="section-title">选手信息</h3>
+                        <div class="player-inputs">
+                            <div class="input-group">
+                                <label for="player1-name">选手 A (左侧/上方)</label>
+                                <input type="text" id="player1-name" value="选手 A" required placeholder="请输入选手 A 姓名">
+                            </div>
+                            <div class="vs-badge">VS</div>
+                            <div class="input-group">
+                                <label for="player2-name">选手 B (右侧/下方)</label>
+                                <input type="text" id="player2-name" value="选手 B" required placeholder="请输入选手 B 姓名">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 发球选择 -->
+                    <div class="form-section">
+                        <h3 class="section-title">第一局发球方</h3>
+                        <div class="segmented-control" id="first-server-select">
+                            <button type="button" class="segment-btn active" data-value="0" id="server-btn-p1">选手 A</button>
+                            <button type="button" class="segment-btn" data-value="1" id="server-btn-p2">选手 B</button>
+                        </div>
+                    </div>
+
+                    <!-- 比赛规则配置 -->
+                    <div class="form-section grid-2">
+                        <!-- 局数与盘数 -->
+                        <div class="input-group">
+                            <label for="sets-to-win">比赛赛制</label>
+                            <select id="sets-to-win" class="custom-select">
+                                <option value="2">三盘两胜制 (Best of 3)</option>
+                                <option value="3">五盘三胜制 (Best of 5)</option>
+                                <option value="1">一盘定胜负 (Single Set)</option>
+                            </select>
+                        </div>
+
+                        <!-- 金球制 (No-Ad) -->
+                        <div class="input-group">
+                            <label for="deuce-rule">平分规则 (Deuce)</label>
+                            <select id="deuce-rule" class="custom-select">
+                                <option value="advantage">占先制 (Advantage)</option>
+                                <option value="no-ad">无占先金球制 (No-Ad)</option>
+                            </select>
+                        </div>
+
+                        <!-- 决胜盘赛制 -->
+                        <div class="input-group">
+                            <label for="final-set-rule">决胜盘规则</label>
+                            <select id="final-set-rule" class="custom-select">
+                                <option value="standard">常规抢七 (6-6时抢七至7分)</option>
+                                <option value="super">超级抢十 (6-6时抢十至10分)</option>
+                                <option value="advantage-set">长盘决胜制 (无抢七，需净胜两局)</option>
+                            </select>
+                        </div>
+
+                        <!-- 常规盘抢七条件 -->
+                        <div class="input-group">
+                            <label for="tiebreak-at">抢七触发分</label>
+                            <select id="tiebreak-at" class="custom-select">
+                                <option value="6">局数 6 - 6 时</option>
+                                <option value="8">局数 8 - 8 时</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- 播报与辅助 -->
+                    <div class="form-section">
+                        <h3 class="section-title">辅助功能设置</h3>
+                        <div class="checkbox-options">
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="enable-voice" checked>
+                                <span class="slider"></span>
+                                <span class="label-text">开启实时语音播报 (中/英文术语)</span>
+                            </label>
+                            
+                            <div class="input-group inline-group" id="voice-lang-group">
+                                <label for="voice-lang">播报语言</label>
+                                <select id="voice-lang" class="custom-select mini">
+                                    <option value="zh-CN">中文 (十五, 平分, 占先...)</option>
+                                    <option value="en-US">英文 (15, Deuce, Advantage...)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 开始比赛按钮 -->
+                    <button type="submit" id="start-match-btn" class="btn primary-btn btn-large animate-pulse">
+                        <span class="btn-icon">🎾</span> 开始比赛
+                    </button>
+                </form>
+            </div>
+        </main>
+
+        <!-- 视图 2: 比赛进行中 (Match View) -->
+        <main id="match-view" class="view-panel">
+            <div class="match-grid">
+                <!-- 记分牌卡片 -->
+                <div class="glass-card scoreboard-card">
+                    <!-- 发球提示和局状态 -->
+                    <div class="scoreboard-header">
+                        <div class="serve-indicator-text" id="serve-indicator-bar">
+                            <span class="indicator-icon">⚡</span> <span id="serve-status-text">一发进行中</span>
+                        </div>
+                        <div class="match-badge" id="tiebreak-badge" style="display: none;">抢七局 (Tiebreak)</div>
+                    </div>
+
+                    <!-- 比分表格 -->
+                    <div class="scoreboard-table">
+                        <div class="score-row header-row">
+                            <div class="cell player-cell">选手</div>
+                            <div class="cell set-cell history-set" id="prev-sets-header">已完赛盘</div>
+                            <div class="cell game-cell">局数</div>
+                            <div class="cell point-cell">分数</div>
+                        </div>
+
+                        <!-- 选手 A 行 -->
+                        <div class="score-row player-row" id="row-p1">
+                            <div class="cell player-cell">
+                                <div class="player-name-wrapper">
+                                    <span class="serve-ball-icon" id="serve-icon-p1">🎾</span>
+                                    <span class="player-display-name" id="display-p1-name">选手 A</span>
+                                </div>
+                            </div>
+                            <div class="cell set-cell history-set" id="sets-history-p1">
+                                <!-- 填充历史盘分，如 <span class="past-set">6</span> -->
+                            </div>
+                            <div class="cell game-cell" id="games-p1">0</div>
+                            <div class="cell point-cell current-score" id="points-p1">0</div>
+                        </div>
+
+                        <!-- 选手 B 行 -->
+                        <div class="score-row player-row" id="row-p2">
+                            <div class="cell player-cell">
+                                <div class="player-name-wrapper">
+                                    <span class="serve-ball-icon" id="serve-icon-p2">🎾</span>
+                                    <span class="player-display-name" id="display-p2-name">选手 B</span>
+                                </div>
+                            </div>
+                            <div class="cell set-cell history-set" id="sets-history-p2">
+                                <!-- 填充历史盘分 -->
+                            </div>
+                            <div class="cell game-cell" id="games-p2">0</div>
+                            <div class="cell point-cell current-score" id="points-p2">0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 实时提示栏 (换边/换发/盘点/赛点等) -->
+                <div class="alert-banner" id="match-alert-banner" style="display: none;">
+                    <div class="alert-icon" id="alert-banner-icon">🔔</div>
+                    <div class="alert-message" id="alert-banner-msg">换边提醒！请双方交换场地</div>
+                    <div class="alert-timer" id="alert-timer-display" style="display: none;">90</div>
+                    <button class="alert-close" id="alert-close-btn">&times;</button>
+                </div>
+
+                <!-- 主计分操控区 -->
+                <div class="scoring-controls-grid">
+                    <!-- 选手 A 记分控制 -->
+                    <div class="glass-card control-card player-a-controls">
+                        <h4 class="control-card-title" id="control-title-p1">选手 A 得分</h4>
+                        <div class="score-buttons">
+                            <button class="btn score-btn p1-score-btn" id="p1-point-btn">
+                                <span class="btn-score-label">+1 分</span>
+                                <span class="btn-sub-label">赢下此分</span>
+                            </button>
+                            <div class="action-buttons-group">
+                                <button class="btn action-btn ace-btn" id="p1-ace-btn">Ace</button>
+                                <button class="btn action-btn winner-btn" id="p1-winner-btn">制胜分</button>
+                                <button class="btn action-btn error-btn" id="p1-error-btn">非受迫失误</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 选手 B 记分控制 -->
+                    <div class="glass-card control-card player-b-controls">
+                        <h4 class="control-card-title" id="control-title-p2">选手 B 得分</h4>
+                        <div class="score-buttons">
+                            <button class="btn score-btn p2-score-btn" id="p2-point-btn">
+                                <span class="btn-score-label">+1 分</span>
+                                <span class="btn-sub-label">赢下此分</span>
+                            </button>
+                            <div class="action-buttons-group">
+                                <button class="btn action-btn ace-btn" id="p2-ace-btn">Ace</button>
+                                <button class="btn action-btn winner-btn" id="p2-winner-btn">制胜分</button>
+                                <button class="btn action-btn error-btn" id="p2-error-btn">非受迫失误</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 发球辅助操作栏 -->
+                <div class="glass-card serve-assist-card">
+                    <div class="serve-assist-content">
+                        <span class="assist-label">发球辅助：</span>
+                        <div class="assist-buttons">
+                            <button class="btn assist-btn fault-btn" id="serve-fault-btn">
+                                <span class="icon">❌</span> 一发失误 (Fault)
+                            </button>
+                            <button class="btn assist-btn clear-fault-btn" id="clear-fault-btn" style="display: none;">
+                                撤销失误
+                            </button>
+                        </div>
+                    </div>
+                    <div class="deuce-selector-noad" id="noad-choice-container" style="display: none;">
+                        <span class="assist-label">金球决胜区选择：</span>
+                        <div class="segmented-control mini">
+                            <button type="button" class="segment-btn active" id="noad-choice-deuce">平分区 (Deuce Court)</button>
+                            <button type="button" class="segment-btn" id="noad-choice-ad">占先区 (Advantage Court)</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 比赛辅助操作与历史 -->
+                <div class="utility-controls">
+                    <div class="history-actions">
+                        <button class="btn util-btn" id="undo-btn" disabled title="撤销上一步操作">
+                            <span class="icon">↩️</span> 撤销 (Undo)
+                        </button>
+                        <button class="btn util-btn" id="redo-btn" disabled title="重做上一步操作">
+                            <span class="icon">↪️</span> 重做 (Redo)
+                        </button>
+                    </div>
+                    
+                    <div class="status-actions">
+                        <button class="btn util-btn secondary" id="stats-toggle-btn">
+                            <span class="icon">📊</span> 实时统计数据
+                        </button>
+                        <button class="btn util-btn danger" id="reset-match-btn">
+                            <span class="icon">🔄</span> 重置比赛
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- 视图 3: 实时/赛后统计模态框 (Stats Modal/Overlay) -->
+        <div id="stats-overlay" class="modal-overlay">
+            <div class="glass-card modal-card stats-card">
+                <div class="modal-header">
+                    <h2 class="card-title">📊 比赛技术统计</h2>
+                    <button class="close-modal-btn" id="stats-close-btn">&times;</button>
+                </div>
+                
+                <div class="modal-body">
+                    <!-- 顶层比分回顾 -->
+                    <div class="stats-scoreboard-summary">
+                        <div class="summary-player">
+                            <span class="name" id="stats-p1-name">选手 A</span>
+                            <span class="sets-won" id="stats-p1-sets">0</span>
+                        </div>
+                        <div class="summary-divider">:</div>
+                        <div class="summary-player text-right">
+                            <span class="sets-won" id="stats-p2-sets">0</span>
+                            <span class="name" id="stats-p2-name">选手 B</span>
+                        </div>
+                    </div>
+                    <div class="stats-sets-detail" id="stats-sets-list">
+                        <!-- 动态显示各盘比分，如: [6-4] [2-6] [7-6] -->
+                    </div>
+
+                    <!-- 详细数据对比列表 -->
+                    <div class="stats-comparison-list">
+                        <!-- 模板: 数据项对比条 -->
+                        <div class="stats-item">
+                            <div class="stats-labels">
+                                <span class="p1-value" id="stat-val-p1-points">0</span>
+                                <span class="stat-name">总得分</span>
+                                <span class="p2-value" id="stat-val-p2-points">0</span>
+                            </div>
+                            <div class="stats-bar-wrapper">
+                                <div class="stats-bar p1-bar" id="stat-bar-p1-points" style="width: 50%;"></div>
+                                <div class="stats-bar p2-bar" id="stat-bar-p2-points" style="width: 50%;"></div>
+                            </div>
+                        </div>
+
+                        <div class="stats-item">
+                            <div class="stats-labels">
+                                <span class="p1-value" id="stat-val-p1-aces">0</span>
+                                <span class="stat-name">Ace 球</span>
+                                <span class="p2-value" id="stat-val-p2-aces">0</span>
+                            </div>
+                            <div class="stats-bar-wrapper">
+                                <div class="stats-bar p1-bar" id="stat-bar-p1-aces" style="width: 0%;"></div>
+                                <div class="stats-bar p2-bar" id="stat-bar-p2-aces" style="width: 0%;"></div>
+                            </div>
+                        </div>
+
+                        <div class="stats-item">
+                            <div class="stats-labels">
+                                <span class="p1-value" id="stat-val-p1-df">0</span>
+                                <span class="stat-name">双误 (Double Faults)</span>
+                                <span class="p2-value" id="stat-val-p2-df">0</span>
+                            </div>
+                            <div class="stats-bar-wrapper">
+                                <div class="stats-bar p1-bar" id="stat-bar-p1-df" style="width: 0%;"></div>
+                                <div class="stats-bar p2-bar" id="stat-bar-p2-df" style="width: 0%;"></div>
+                            </div>
+                        </div>
+
+                        <div class="stats-item">
+                            <div class="stats-labels">
+                                <span class="p1-value" id="stat-val-p1-serve1st">0%</span>
+                                <span class="stat-name">一发进球率</span>
+                                <span class="p2-value" id="stat-val-p2-serve1st">0%</span>
+                            </div>
+                            <div class="stats-bar-wrapper">
+                                <div class="stats-bar p1-bar" id="stat-bar-p1-serve1st" style="width: 0%;"></div>
+                                <div class="stats-bar p2-bar" id="stat-bar-p2-serve1st" style="width: 0%;"></div>
+                            </div>
+                        </div>
+
+                        <div class="stats-item">
+                            <div class="stats-labels">
+                                <span class="p1-value" id="stat-val-p1-winners">0</span>
+                                <span class="stat-name">制胜分 (Winners)</span>
+                                <span class="p2-value" id="stat-val-p2-winners">0</span>
+                            </div>
+                            <div class="stats-bar-wrapper">
+                                <div class="stats-bar p1-bar" id="stat-bar-p1-winners" style="width: 0%;"></div>
+                                <div class="stats-bar p2-bar" id="stat-bar-p2-winners" style="width: 0%;"></div>
+                            </div>
+                        </div>
+
+                        <div class="stats-item">
+                            <div class="stats-labels">
+                                <span class="p1-value" id="stat-val-p1-ue">0</span>
+                                <span class="stat-name">非受迫性失误 (UE)</span>
+                                <span class="p2-value" id="stat-val-p2-ue">0</span>
+                            </div>
+                            <div class="stats-bar-wrapper">
+                                <div class="stats-bar p1-bar" id="stat-bar-p1-ue" style="width: 0%;"></div>
+                                <div class="stats-bar p2-bar" id="stat-bar-p2-ue" style="width: 0%;"></div>
+                            </div>
+                        </div>
+
+                        <div class="stats-item">
+                            <div class="stats-labels">
+                                <span class="p1-value" id="stat-val-p1-break">0/0</span>
+                                <span class="stat-name">破发点利用率</span>
+                                <span class="p2-value" id="stat-val-p2-break">0/0</span>
+                            </div>
+                            <div class="stats-bar-wrapper">
+                                <div class="stats-bar p1-bar" id="stat-bar-p1-break" style="width: 0%;"></div>
+                                <div class="stats-bar p2-bar" id="stat-bar-p2-break" style="width: 0%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn secondary" id="stats-back-btn">返回比赛</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 比赛结束欢庆模态框 (Game Over Overlay) -->
+        <div id="gameover-overlay" class="modal-overlay">
+            <div class="glass-card modal-card gameover-card animate-scale-up">
+                <div class="trophy-wrapper">🏆</div>
+                <h2 class="congrats-title">比赛圆满结束！</h2>
+                <div class="winner-announcement">
+                    恭喜 <span id="winner-name">选手 A</span> 荣获胜利！
+                </div>
+                <div class="gameover-actions">
+                    <button class="btn primary-btn" id="go-to-stats-btn">📊 查看最终战报</button>
+                    <button class="btn secondary" id="restart-new-btn">🎾 开启新比赛</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 提示音频缓存（如无语音播报时做备用音效） -->
+    <audio id="sound-ping" src="https://assets.mixkit.co/active_storage/sfx/2568/2568-84.wav" preload="auto"></audio>
+    
+    <script src="app.js"></script>
+</body>
+</html>
